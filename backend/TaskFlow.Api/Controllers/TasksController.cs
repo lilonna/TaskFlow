@@ -1,9 +1,12 @@
 ﻿
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 using TaskFlow.Api.Data;
 using TaskFlow.Api.DTOs;
 using TaskFlow.Api.Models;
-using Microsoft.AspNetCore.Mvc;
 
 namespace TaskFlow.Api.Controllers;
 
@@ -17,57 +20,39 @@ public class TasksController : ControllerBase
     {
         _context = context;
     }
-    
-[HttpGet]
-public async Task<ActionResult<IEnumerable<TaskItem>>> GetTasks(
-    [FromQuery] string? status,
-    [FromQuery] string? priority)
-{
-    var query = _context.Tasks.AsNoTracking().AsQueryable();
 
-    if (!string.IsNullOrWhiteSpace(status))
-        query = query.Where(t => t.Status == status);
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<TaskItem>>> GetTasks(
+        [FromQuery] string? status,
+        [FromQuery] string? priority)
+    {
+        var query = _context.Tasks.AsNoTracking().AsQueryable();
 
-    if (!string.IsNullOrWhiteSpace(priority))
-        query = query.Where(t => t.Priority == priority);
+        if (!string.IsNullOrWhiteSpace(status))
+            query = query.Where(t => t.Status == status);
 
-    var tasks = await query
-        .OrderByDescending(t => t.CreatedAt)
-        .ToListAsync();
+        if (!string.IsNullOrWhiteSpace(priority))
+            query = query.Where(t => t.Priority == priority);
 
-    return Ok(tasks);
-}
+        var tasks = await query
+            .OrderByDescending(t => t.CreatedAt)
+            .ToListAsync();
 
-[HttpGet("{id:guid}")]
-public async Task<ActionResult<TaskItem>> GetTaskById(Guid id)
-{
-    var task = await _context.Tasks
-        .AsNoTracking()
-        .FirstOrDefaultAsync(t => t.Id == id);
+        return Ok(tasks);
+    }
 
-    if (task == null)
-        return NotFound(new { message = "Task not found." });
+    [HttpGet("{id:guid}")]
+    public async Task<ActionResult<TaskItem>> GetTaskById(Guid id)
+    {
+        var task = await _context.Tasks
+            .AsNoTracking()
+            .FirstOrDefaultAsync(t => t.Id == id);
 
-    return Ok(task);
-}
+        if (task == null)
+            return NotFound(new { message = "Task not found." });
 
-
-public class UpdateTaskDto
-{
-    [System.ComponentModel.DataAnnotations.Required]
-    [System.ComponentModel.DataAnnotations.StringLength(150, MinimumLength = 1)]
-    public string Title { get; set; } = string.Empty;
-
-    public string? Description { get; set; }
-
-    [System.ComponentModel.DataAnnotations.RegularExpression("^(Low|Medium|High)$")]
-    public string Priority { get; set; } = "Medium";
-
-    [System.ComponentModel.DataAnnotations.RegularExpression("^(Pending|In Progress|Completed)$")]
-    public string Status { get; set; } = "Pending";
-
-    public DateTime? DueDate { get; set; }
-}
+        return Ok(task);
+    }
 
     [HttpPost]
     public async Task<ActionResult<TaskItem>> CreateTask(
@@ -92,4 +77,22 @@ public class UpdateTaskDto
             task
         );
     }
+
+    public class UpdateTaskDto
+    {
+        [System.ComponentModel.DataAnnotations.Required]
+        [System.ComponentModel.DataAnnotations.StringLength(150, MinimumLength = 1)]
+        public string Title { get; set; } = string.Empty;
+
+        public string? Description { get; set; }
+
+        [System.ComponentModel.DataAnnotations.RegularExpression("^(Low|Medium|High)$")]
+        public string Priority { get; set; } = "Medium";
+
+        [System.ComponentModel.DataAnnotations.RegularExpression("^(Pending|In Progress|Completed)$")]
+        public string Status { get; set; } = "Pending";
+
+        public DateTime? DueDate { get; set; }
+    }
+
 }
