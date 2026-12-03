@@ -51,6 +51,24 @@ public async Task<ActionResult<TaskItem>> GetTaskById(Guid id)
     return Ok(task);
 }
 
+
+public class UpdateTaskDto
+{
+    [System.ComponentModel.DataAnnotations.Required]
+    [System.ComponentModel.DataAnnotations.StringLength(150, MinimumLength = 1)]
+    public string Title { get; set; } = string.Empty;
+
+    public string? Description { get; set; }
+
+    [System.ComponentModel.DataAnnotations.RegularExpression("^(Low|Medium|High)$")]
+    public string Priority { get; set; } = "Medium";
+
+    [System.ComponentModel.DataAnnotations.RegularExpression("^(Pending|In Progress|Completed)$")]
+    public string Status { get; set; } = "Pending";
+
+    public DateTime? DueDate { get; set; }
+}
+
     [HttpPost]
     public async Task<ActionResult<TaskItem>> CreateTask(
         CreateTaskDto dto)
